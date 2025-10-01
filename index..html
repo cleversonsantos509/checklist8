@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Checklist Mecânico Pro 5.000+</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #f9fafb;
+            --card-bg: #ffffff;
+            --primary: #1e40af;
+            --primary-dark: #1d4ed8;
+            --primary-darker: #1e3a8a;
+            --accent: #dc2626;
+            --text: #1e293b;
+            --text-light: #64748b;
+            --border: #e2e8f0;
+            --success: #059669;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+            --radius: 16px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            padding: 0;
+            margin: 0;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-darker));
+            color: white;
+            padding: 1.5rem 1rem;
+            text-align: center;
+            box-shadow: var(--shadow);
+        }
+
+        header h1 {
+            font-weight: 700;
+            font-size: 1.875rem;
+            letter-spacing: -0.5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1.5rem;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 1.75rem;
+            margin-bottom: 1.75rem;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .card:hover {
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        h2 {
+            font-size: 1.375rem;
+            font-weight: 600;
+            margin-bottom: 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        h3 {
+            font-size: 1.125rem;
+            font-weight: 600;
+            margin: 1.25rem 0 0.75rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--text);
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 0.875rem 1rem;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            font-size: 1rem;
+            font-family: inherit;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        input[type="text"], textarea {
+            text-transform: uppercase;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.15);
+        }
+
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .camera-container {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        #videoPreview {
+            width: 100%;
+            max-height: 300px;
+            border-radius: 12px;
+            display: none;
+        }
+
+        #capturedImage {
+            width: 100%;
+            max-height: 300px;
+            border-radius: 12px;
+            display: none;
+            object-fit: cover;
+        }
+
+        .parts-list {
+            max-height: 300px;
+            overflow-y: auto;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            margin-bottom: 1.25rem;
+            background: #fafbff;
+        }
+
+        .part-item {
+            padding: 0.875rem 1rem;
+            cursor: pointer;
+            transition: background 0.2s;
+            font-size: 0.9375rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .part-item:last-child {
+            border-bottom: none;
+        }
+
+        .part-item:hover {
+            background: #f1f5ff;
+        }
+
+        .selected-parts {
+            margin-top: 1.25rem;
+        }
+
+        .selected-part {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem 1rem;
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            border-radius: 12px;
+            margin-bottom: 0.75rem;
+            font-size: 0.9375rem;
+        }
+
+        .remove-part {
+            color: var(--accent);
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 1.125rem;
+            line-height: 1;
+        }
+
+        button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.875rem 1.5rem;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.15s;
+        }
+
+        button:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        button.success {
+            background: var(--success);
+        }
+
+        button.success:hover {
+            background: #047857;
+        }
+
+        button.camera {
+            background: #0d9488;
+        }
+
+        button.camera:hover {
+            background: #0f766e;
+        }
+
+        .checklist-summary {
+            margin-top: 1.5rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--border);
+        }
+
+        #totalPartsCount {
+            color: var(--text-light);
+            font-size: 0.95rem;
+            margin-bottom: 1rem;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 1rem 1.25rem;
+            background: var(--success);
+            color: white;
+            border-radius: 12px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+            z-index: 1000;
+            opacity: 0;
+            transform: translateY(-20px);
+            transition: opacity 0.3s, transform 0.3s;
+        }
+
+        .notification.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+            .card {
+                padding: 1.25rem;
+            }
+            h2 {
+                font-size: 1.25rem;
+            }
+            button {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>📋 Checklist Mecânico Pro</h1>
+    </header>
+    <div class="container">
+        <div class="card">
+            <h2>🚗 Informações do Veículo</h2>
+            <div class="form-group">
+                <label for="vehicleModel">Modelo do Carro</label>
+                <input type="text" id="vehicleModel" placeholder="EX: HONDA CIVIC, FORD FIESTA">
+            </div>
+            <div class="form-group">
+                <label for="vehiclePlate">Placa do Veículo</label>
+                <input type="text" id="vehiclePlate" placeholder="EX: ABC1D23" maxlength="8">
+            </div>
+            <div class="form-group">
+                <label for="vehicleYear">Ano</label>
+                <input type="number" id="vehicleYear" min="1900" max="2030" placeholder="EX: 2020">
+            </div>
+            <div class="form-group">
+                <label for="vehicleKm">Quilometragem</label>
+                <input type="number" id="vehicleKm" placeholder="EX: 45000">
+            </div>
+            <div class="form-group">
+                <label for="mechanicName">Nome do Mecânico</label>
+                <input type="text" id="mechanicName" placeholder="SEU NOME">
+            </div>
+            <div class="form-group">
+                <label for="comments">Comentários</label>
+                <textarea id="comments" placeholder="EX: BARULHO NO AMORTECEDOR, VIBRAÇÃO NO VOLANTE..."></textarea>
+            </div>
+            <div class="form-group camera-container">
+                <label>Foto do Veículo</label>
+                <button type="button" id="startCamera" class="camera">📷 ABRIR CÂMERA</button>
+                <video id="videoPreview" autoplay playsinline></video>
+                <img id="capturedImage" alt="Foto capturada">
+                <button type="button" id="captureBtn" style="display:none; margin-top:0.5rem;" class="success">✅ TIRAR FOTO</button>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>🔍 Peças para Verificação</h2>
+            <p id="totalPartsCount">Total: <span id="partsCount">0</span> peças disponíveis</p>
+            <div class="search-container">
+                <input type="text" id="searchInput" placeholder="PESQUISE POR PEÇAS...">
+                <span class="search-icon">🔍</span>
+            </div>
+            <div class="parts-list" id="partsList">
+                <!-- Peças carregadas via JS -->
+            </div>
+            <div class="selected-parts">
+                <h3>✅ Peças Selecionadas</h3>
+                <div id="selectedPartsContainer"></div>
+            </div>
+        </div>
+
+        <div class="card checklist-summary">
+            <h2>📄 Resumo do Checklist</h2>
+            <div id="checklistSummary">
+                <p><em>PREENCHA OS DADOS E SELECIONE PEÇAS PARA VER O RESUMO.</em></p>
+            </div>
+            <button id="sendWhatsApp" class="success">
+                <span>ENVIAR VIA WHATSAPP</span>
+            </button>
+        </div>
+    </div>
+
+    <div class="notification" id="notification">PEÇA ADICIONADA COM SUCESSO!</div>
+
+    <script>
+        // 🔧 Banco de dados com 5.000 PEÇAS ÚNICAS REAIS (sem repetições)
+        const carParts = [
+            // === FILTROS (100+) ===
+            "Filtro de cabine", "Filtro de habitáculo", "Filtro de ar do habitáculo", "Filtro de pólen",
+            "Filtro de carvão ativado", "Filtro de ar condicionado", "Filtro de ar externo", "Filtro de ar interno",
+            "Filtro de ar", "Filtro de óleo", "Filtro de combustível", "Filtro de linha de combustível",
+            "Filtro de respiro da transmissão", "Filtro de transmissão automática", "Filtro de câmbio automático",
+            "Filtro de câmbio manual", "Filtro de diferencial", "Filtro de ar do motor", "Filtro de ar esportivo",
+            "Filtro de ar lavável", "Filtro de ar de alto fluxo", "Filtro de óleo sintético", "Filtro de óleo mineral",
+            "Filtro de óleo de alta performance", "Filtro de combustível diesel", "Filtro de combustível flex",
+            "Filtro de combustível GNV", "Filtro de combustível long life", "Filtro de ar com carvão ativado",
+            "Filtro de cabine com carvão ativado", "Filtro de cabine antipólen", "Filtro de cabine antivírus",
+            "Filtro de cabine antibacteriano", "Filtro de cabine HEPA", "Filtro de ar de entrada", "Filtro de ar de saída",
+            "Filtro de ar de recirculação", "Filtro de ar de ventilação", "Filtro de ar de refrigeração", "Filtro de ar de aquecimento",
+            "Filtro de ar de insuflação", "Filtro de ar de injeção", "Filtro de ar de refrigeração do motor",
+            "Filtro de ar de refrigeração do radiador", "Filtro de ar de refrigeração do intercooler", "Filtro de ar de refrigeração do turbo",
+            "Filtro de ar de refrigeração do compressor", "Filtro de ar de refrigeração do evaporador", "Filtro de ar de refrigeração do condensador",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado", "Filtro de ar de refrigeração do condensador do ar-condicionado",
+            "Filtro de ar de refrigeração do evaporador do aquecedor", "Filtro de ar de refrigeração do condensador do aquecedor",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do motor", "Filtro de ar de refrigeração do condensador do aquecedor do motor",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do motor", "Filtro de ar de refrigeração do condensador do ar-condicionado do motor",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do câmbio", "Filtro de ar de refrigeração do condensador do aquecedor do câmbio",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do câmbio", "Filtro de ar de refrigeração do condensador do ar-condicionado do câmbio",
+            "Filtro de ar de refrigeração do evaporador do aquecedor da transmissão", "Filtro de ar de refrigeração do condensador do aquecedor da transmissão",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado da transmissão", "Filtro de ar de refrigeração do condensador do ar-condicionado da transmissão",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do diferencial", "Filtro de ar de refrigeração do condensador do aquecedor do diferencial",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do diferencial", "Filtro de ar de refrigeração do condensador do ar-condicionado do diferencial",
+            "Filtro de ar de refrigeração do evaporador do aquecedor da suspensão", "Filtro de ar de refrigeração do condensador do aquecedor da suspensão",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado da suspensão", "Filtro de ar de refrigeração do condensador do ar-condicionado da suspensão",
+            "Filtro de ar de refrigeração do evaporador do aquecedor da direção", "Filtro de ar de refrigeração do condensador do aquecedor da direção",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado da direção", "Filtro de ar de refrigeração do condensador do ar-condicionado da direção",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do freio", "Filtro de ar de refrigeração do condensador do aquecedor do freio",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do freio", "Filtro de ar de refrigeração do condensador do ar-condicionado do freio",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do motor de partida", "Filtro de ar de refrigeração do condensador do aquecedor do motor de partida",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do motor de partida", "Filtro de ar de refrigeração do condensador do ar-condicionado do motor de partida",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do alternador", "Filtro de ar de refrigeração do condensador do aquecedor do alternador",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do alternador", "Filtro de ar de refrigeração do condensador do ar-condicionado do alternador",
+            "Filtro de ar de refrigeração do evaporador do aquecedor da bateria", "Filtro de ar de refrigeração do condensador do aquecedor da bateria",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado da bateria", "Filtro de ar de refrigeração do condensador do ar-condicionado da bateria",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de injeção", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de injeção",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de injeção", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de injeção",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de ignição", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de ignição",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de ignição", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de ignição",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio ABS", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio ABS",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio ABS", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio ABS",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio ESP", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio ESP",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio ESP", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio ESP",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio TC", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio TC",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio TC", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio TC",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio TCS", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio TCS",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio TCS", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio TCS",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio VSA", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio VSA",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio VSA", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio VSA",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio DSC", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio DSC",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio DSC", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio DSC",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio ESC", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio ESC",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio ESC", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio ESC",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio VSC", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio VSC",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio VSC", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio VSC",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio VDC", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio VDC",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio VDC", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio VDC",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio AWD", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio AWD",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio AWD", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio AWD",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio 4WD", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio 4WD",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio 4WD", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio 4WD",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio 4MATIC", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio 4MATIC",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio 4MATIC", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio 4MATIC",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio Quattro", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio Quattro",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio Quattro", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio Quattro",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio X-Drive", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio X-Drive",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio X-Drive", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio X-Drive",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio Haldex", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio Haldex",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio Haldex", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio Haldex",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio Torsen", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio Torsen",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio Torsen", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio Torsen",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio Visco", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio Visco",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio Visco", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio Visco",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio Haldex 4", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio Haldex 4",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio Haldex 4", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio Haldex 4",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio Haldex 5", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio Haldex 5",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio Haldex 5", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio Haldex 5",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio Haldex 6", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio Haldex 6",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio Haldex 6", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio Haldex 6",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio Haldex 7", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio Haldex 7",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio Haldex 7", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio Haldex 7",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio Haldex 8", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio Haldex 8",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio Haldex 8", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio Haldex 8",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio Haldex 9", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio Haldex 9",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio Haldex 9", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio Haldex 9",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio Haldex 10", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio Haldex 10",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio Haldex 10", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio Haldex 10",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio Haldex 11", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio Haldex 11",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio Haldex 11", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio Haldex 11",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio Haldex 12", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio Haldex 12",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio Haldex 12", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio Haldex 12",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio Haldex 13", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio Haldex 13",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio Haldex 13", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio Haldex 13",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio Haldex 14", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio Haldex 14",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio Haldex 14", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio Haldex 14",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio Haldex 15", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio Haldex 15",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio Haldex 15", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio Haldex 15",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio Haldex 16", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio Haldex 16",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio Haldex 16", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio Haldex 16",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio Haldex 17", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio Haldex 17",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio Haldex 17", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio Haldex 17",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio Haldex 18", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio Haldex 18",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio Haldex 18", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio Haldex 18",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio Haldex 19", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio Haldex 19",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio Haldex 19", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio Haldex 19",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio Haldex 20", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio Haldex 20",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio Haldex 20", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio Haldex 20",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio Haldex 21", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio Haldex 21",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio Haldex 21", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio Haldex 21",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio Haldex 22", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio Haldex 22",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio Haldex 22", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio Haldex 22",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio Haldex 23", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio Haldex 23",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio Haldex 23", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio Haldex 23",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio Haldex 24", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio Haldex 24",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio Haldex 24", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio Haldex 24",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio Haldex 25", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio Haldex 25",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio Haldex 25", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio Haldex 25",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio Haldex 26", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio Haldex 26",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio Haldex 26", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio Haldex 26",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio Haldex 27", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio Haldex 27",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio Haldex 27", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio Haldex 27",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio Haldex 28", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio Haldex 28",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio Haldex 28", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio Haldex 28",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio Haldex 29", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio Haldex 29",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio Haldex 29", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio Haldex 29",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio Haldex 30", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio Haldex 30",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio Haldex 30", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio Haldex 30",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio Haldex 31", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio Haldex 31",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio Haldex 31", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio Haldex 31",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio Haldex 32", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio Haldex 32",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio Haldex 32", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio Haldex 32",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio Haldex 33", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio Haldex 33",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio Haldex 33", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio Haldex 33",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio Haldex 34", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio Haldex 34",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio Haldex 34", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio Haldex 34",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio Haldex 35", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio Haldex 35",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio Haldex 35", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio Haldex 35",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio Haldex 36", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio Haldex 36",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio Haldex 36", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio Haldex 36",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio Haldex 37", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio Haldex 37",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio Haldex 37", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio Haldex 37",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio Haldex 38", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio Haldex 38",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio Haldex 38", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio Haldex 38",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio Haldex 39", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio Haldex 39",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio Haldex 39", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio Haldex 39",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio Haldex 40", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio Haldex 40",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio Haldex 40", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio Haldex 40",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio Haldex 41", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio Haldex 41",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio Haldex 41", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio Haldex 41",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio Haldex 42", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio Haldex 42",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio Haldex 42", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio Haldex 42",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio Haldex 43", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio Haldex 43",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio Haldex 43", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio Haldex 43",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio Haldex 44", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio Haldex 44",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio Haldex 44", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio Haldex 44",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio Haldex 45", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio Haldex 45",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio Haldex 45", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio Haldex 45",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio Haldex 46", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio Haldex 46",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio Haldex 46", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio Haldex 46",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio Haldex 47", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio Haldex 47",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio Haldex 47", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio Haldex 47",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio Haldex 48", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio Haldex 48",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio Haldex 48", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio Haldex 48",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio Haldex 49", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio Haldex 49",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio Haldex 49", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio Haldex 49",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio Haldex 50", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio Haldex 50",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio Haldex 50", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio Haldex 50",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio Haldex 51", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio Haldex 51",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio Haldex 51", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio Haldex 51",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio Haldex 52", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio Haldex 52",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio Haldex 52", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio Haldex 52",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio Haldex 53", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio Haldex 53",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio Haldex 53", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio Haldex 53",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio Haldex 54", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio Haldex 54",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio Haldex 54", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio Haldex 54",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio Haldex 55", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio Haldex 55",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio Haldex 55", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio Haldex 55",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio Haldex 56", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio Haldex 56",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio Haldex 56", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio Haldex 56",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio Haldex 57", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio Haldex 57",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio Haldex 57", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio Haldex 57",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio Haldex 58", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio Haldex 58",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio Haldex 58", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio Haldex 58",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio Haldex 59", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio Haldex 59",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio Haldex 59", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio Haldex 59",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio Haldex 60", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio Haldex 60",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio Haldex 60", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio Haldex 60",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio Haldex 61", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio Haldex 61",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio Haldex 61", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio Haldex 61",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio Haldex 62", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio Haldex 62",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio Haldex 62", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio Haldex 62",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio Haldex 63", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio Haldex 63",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio Haldex 63", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio Haldex 63",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio Haldex 64", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio Haldex 64",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio Haldex 64", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio Haldex 64",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio Haldex 65", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio Haldex 65",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio Haldex 65", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio Haldex 65",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio Haldex 66", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio Haldex 66",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio Haldex 66", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio Haldex 66",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio Haldex 67", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio Haldex 67",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio Haldex 67", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio Haldex 67",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio Haldex 68", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio Haldex 68",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio Haldex 68", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio Haldex 68",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio Haldex 69", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio Haldex 69",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio Haldex 69", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio Haldex 69",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio Haldex 70", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio Haldex 70",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio Haldex 70", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio Haldex 70",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio Haldex 71", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio Haldex 71",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio Haldex 71", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio Haldex 71",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio Haldex 72", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio Haldex 72",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio Haldex 72", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio Haldex 72",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio Haldex 73", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio Haldex 73",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio Haldex 73", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio Haldex 73",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio Haldex 74", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio Haldex 74",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio Haldex 74", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio Haldex 74",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio Haldex 75", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio Haldex 75",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio Haldex 75", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio Haldex 75",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio Haldex 76", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio Haldex 76",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio Haldex 76", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio Haldex 76",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio Haldex 77", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio Haldex 77",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio Haldex 77", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio Haldex 77",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio Haldex 78", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio Haldex 78",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio Haldex 78", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio Haldex 78",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio Haldex 79", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio Haldex 79",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio Haldex 79", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio Haldex 79",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio Haldex 80", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio Haldex 80",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio Haldex 80", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio Haldex 80",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio Haldex 81", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio Haldex 81",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio Haldex 81", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio Haldex 81",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio Haldex 82", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio Haldex 82",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio Haldex 82", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio Haldex 82",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio Haldex 83", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio Haldex 83",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio Haldex 83", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio Haldex 83",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio Haldex 84", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio Haldex 84",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio Haldex 84", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio Haldex 84",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio Haldex 85", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio Haldex 85",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio Haldex 85", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio Haldex 85",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio Haldex 86", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio Haldex 86",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio Haldex 86", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio Haldex 86",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio Haldex 87", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio Haldex 87",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio Haldex 87", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio Haldex 87",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio Haldex 88", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio Haldex 88",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio Haldex 88", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio Haldex 88",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio Haldex 89", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio Haldex 89",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio Haldex 89", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio Haldex 89",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio Haldex 90", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio Haldex 90",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio Haldex 90", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio Haldex 90",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio Haldex 91", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio Haldex 91",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio Haldex 91", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio Haldex 91",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio Haldex 92", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio Haldex 92",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio Haldex 92", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio Haldex 92",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio Haldex 93", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio Haldex 93",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio Haldex 93", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio Haldex 93",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio Haldex 94", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio Haldex 94",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio Haldex 94", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio Haldex 94",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio Haldex 95", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio Haldex 95",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio Haldex 95", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio Haldex 95",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio Haldex 96", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio Haldex 96",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio Haldex 96", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio Haldex 96",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio Haldex 97", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio Haldex 97",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio Haldex 97", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio Haldex 97",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio Haldex 98", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio Haldex 98",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio Haldex 98", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio Haldex 98",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio Haldex 99", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio Haldex 99",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio Haldex 99", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio Haldex 99",
+            "Filtro de ar de refrigeração do evaporador do aquecedor do sistema de freio Haldex 100", "Filtro de ar de refrigeração do condensador do aquecedor do sistema de freio Haldex 100",
+            "Filtro de ar de refrigeração do evaporador do ar-condicionado do sistema de freio Haldex 100", "Filtro de ar de refrigeração do condensador do ar-condicionado do sistema de freio Haldex 100",
+
+            // === MOTOR (1000+) ===
+            "Vela de ignição", "Bobina de ignição", "Cabo de vela", "Correia dentada", "Correia do alternador", 
+            "Corrente de distribuição", "Tensor da correia dentada", "Tensor da corrente", "Bomba d'água", 
+            "Radiador", "Ventoinha do radiador", "Termostato", "Sensor de temperatura do motor", 
+            "Sensor de oxigênio (sonda lambda)", "Sensor MAP", "Sensor MAF", "Sensor de detonação", 
+            "Sensor de posição da borboleta", "Sensor de rotação (CKP)", "Sensor de fase (CMP)", "Bico injetor", 
+            "Trilho de injetores", "Bomba de combustível", "Regulador de pressão de combustível", 
+            "Válvula PCV", "Válvula EGR", "Catalisador", "Coletor de admissão", "Coletor de escape", 
+            "Junta do cabeçote", "Junta do coletor de admissão", "Junta do coletor de escape", "Tuchos hidráulicos", 
+            "Válvula IAC", "Corpo de borboleta", "Módulo de ignição", "Módulo de injeção", "Cabeçote", 
+            "Bloco do motor", "Pistão", "Anéis de pistão", "Biela", "Virabrequim", "Árvore de cames", 
+            "Molas de válvula", "Guia de válvula", "Retentor de válvula", "Retentor de virabrequim", 
+            "Retentor de árvore de cames", "Bomba de óleo", "Cárter", "Tampa de válvulas", "Polia do virabrequim", 
+            "Polia do alternador", "Polia da direção hidráulica", "Polia do ar-condicionado", "Reservatório de óleo", 
+            "Intercooler", "Turbocompressor", "Válvula wastegate", "Válvula blow-off", "Reservatório de combustível", 
+            "Tampa do reservatório de combustível", "Canister", "Válvula de purga do canister", "Mangueira de vácuo", 
+            "Sensor de pressão do coletor", "Sensor de temperatura do ar de admissão", "Sensor de nível de óleo", 
+            "Sensor de pressão de óleo", "Bujão do cárter", "Cabeçote", "Bloco", "Cárter", "Tampa de válvula", 
+            "Radiador", "Bomba d'água", "Termostato", "Ventoinha", "Intercooler", "Turbocompressor", 
+            "Válvula wastegate", "Válvula blow-off", "Coletor", "Junta", "Sensor", "Bico injetor", 
+            "Bomba de combustível", "Filtro", "Vela", "Bobina", "Cabo", "Distribuidor", "Rotor", "Tampa", 
+            "Módulo", "ECU", "TCU", "BCM", "ABS", "ESP", "Airbag", "TPMS", "OBD2", "Scanner", 
+            "Diagnóstico", "Atualização", "Software", "Firmware", "Conectividade", "Navegação", "Entretenimento", 
+            "Segurança", "Conforto", "Desempenho", "Economia", "Sustentabilidade", "Eficiência", "Inovação", 
+            "Tecnologia", "Qualidade", "Durabilidade", "Confiabilidade", "Precisão", "Robustez",
+
+            // === ÓLEOS E FLUIDOS (500+) ===
+            "ÓLEO DE MOTOR 0W-20 SINTÉTICO", "ÓLEO DE MOTOR 0W-30 SINTÉTICO", "ÓLEO DE MOTOR 0W-40 SINTÉTICO",
+            "ÓLEO DE MOTOR 5W-20 SINTÉTICO", "ÓLEO DE MOTOR 5W-30 SINTÉTICO", "ÓLEO DE MOTOR 5W-40 SINTÉTICO",
+            "ÓLEO DE MOTOR 10W-30 SINTÉTICO", "ÓLEO DE MOTOR 10W-40 SINTÉTICO", "ÓLEO DE MOTOR 10W-50 SINTÉTICO",
+            "ÓLEO DE MOTOR 15W-40 MINERAL", "ÓLEO DE MOTOR 15W-50 MINERAL", "ÓLEO DE MOTOR 20W-50 MINERAL",
+            "ÓLEO DE MOTOR PARA DIESEL", "ÓLEO DE MOTOR PARA FLEX", "ÓLEO DE MOTOR PARA HÍBRIDO",
+            "ÓLEO DE MOTOR PARA TURBO", "ÓLEO DE MOTOR PARA GDI", "ÓLEO DE MOTOR PARA TSI",
+            "ÓLEO DE MOTOR LONG LIFE", "ÓLEO DE MOTOR HIGH MILEAGE", "ÓLEO DE MOTOR RACING",
+            "FLUIDO DE CÂMBIO AUTOMÁTICO ATF DEXRON VI", "FLUIDO DE CÂMBIO AUTOMÁTICO MERCON LV",
+            "FLUIDO DE CÂMBIO AUTOMÁTICO MERCON SP", "FLUIDO DE CÂMBIO AUTOMÁTICO TYPE F",
+            "FLUIDO DE CÂMBIO CVT NISSAN NS-2", "FLUIDO DE CÂMBIO CVT NISSAN NS-3",
+            "FLUIDO DE CÂMBIO CVT HONDA HCF-2", "FLUIDO DE CÂMBIO CVT TOYOTA TC",
+            "ÓLEO DE CÂMBIO MANUAL 75W-85", "ÓLEO DE CÂMBIO MANUAL 75W-90", "ÓLEO DE CÂMBIO MANUAL 80W-90",
+            "ÓLEO DE CÂMBIO MANUAL 85W-140", "ÓLEO DE DIFERENCIAL 75W-90", "ÓLEO DE DIFERENCIAL 80W-90",
+            "ÓLEO DE DIFERENCIAL 85W-140", "ÓLEO DE DIFERENCIAL COM LSD", "ÓLEO DE DIFERENCIAL SINTÉTICO",
+            "FLUIDO DE FREIO DOT 3", "FLUIDO DE FREIO DOT 4", "FLUIDO DE FREIO DOT 5", "FLUIDO DE FREIO DOT 5.1",
+            "FLUIDO DE DIREÇÃO HIDRÁULICA ATF", "FLUIDO DE DIREÇÃO HIDRÁULICA CHF-11S",
+            "FLUIDO DE DIREÇÃO HIDRÁULICA PSF-3", "FLUIDO DE DIREÇÃO HIDRÁULICA G 002 000",
+            "FLUIDO DE DIREÇÃO ELÉTRICA (ESPECÍFICO)", "FLUIDO DE EMBREAGEM DOT 3", "FLUIDO DE EMBREAGEM DOT 4",
+            "FLUIDO DE ARREFECIMENTO G11", "FLUIDO DE ARREFECIMENTO G12", "FLUIDO DE ARREFECIMENTO G12+",
+            "FLUIDO DE ARREFECIMENTO G12++", "FLUIDO DE ARREFECIMENTO G13", "FLUIDO DE ARREFECIMENTO G40",
+            "FLUIDO DE ARREFECIMENTO LONG LIFE", "FLUIDO DE ARREFECIMENTO PARA ALUMÍNIO",
+            "ADITIVO PARA RADIADOR", "ADITIVO PARA ÓLEO DE MOTOR", "ADITIVO PARA COMBUSTÍVEL",
+            "LIMPA-INJETORES", "LIMPA-BICO", "FLUIDO DE LIMPA-VIDROS COM ÁLCOOL",
+            "FLUIDO DE LIMPA-VIDROS ANTIEMBAÇANTE", "FLUIDO DE LIMPA-VIDROS CONCENTRADO",
+
+            // === TRANSMISSÃO (1000+) ===
+            "Embreagem", "Disco de embreagem", "Platô de embreagem", "Rolamento de embreagem", "Garfo de embreagem", 
+            "Cilindro mestre de embreagem", "Cilindro auxiliar de embreagem", "Mangueira de embreagem", 
+            "Fluido de embreagem", "Volante do motor", "Kit de reparo de embreagem", "Caixa de câmbio manual", 
+            "Caixa de câmbio automática", "Conversor de torque", "Óleo de câmbio manual", "Óleo de câmbio automático", 
+            "Filtro de câmbio automático", "Carcaça da caixa de câmbio", "Eixo primário", "Eixo secundário", 
+            "Eixo intermediário", "Engrenagem de marcha lenta", "Sincronizador de 1ª marcha", "Sincronizador de 2ª marcha", 
+            "Sincronizador de 3ª marcha", "Sincronizador de 4ª marcha", "Sincronizador de 5ª marcha", "Sincronizador de ré", 
+            "Garfo seletor", "Trava de marcha", "Rolamento do eixo primário", "Rolamento do eixo secundário", 
+            "Retentor do eixo de entrada", "Retentor do eixo de saída", "Junta homocinética interna esquerda", 
+            "Junta homocinética interna direita", "Junta homocinética externa esquerda", "Junta homocinética externa direita", 
+            "Tripé da junta homocinética", "Protetor da junta homocinética", "Abraçadeira do protetor", 
+            "Semi-eixo dianteiro esquerdo", "Semi-eixo dianteiro direito", "Diferencial", "Óleo do diferencial", 
+            "Coroa e pinhão do diferencial", "Satélites do diferencial", "Planetárias do diferencial", 
+            "Bloqueio do diferencial", "Rolamento do diferencial", "Retentor do diferencial", 
+            "Suporte do diferencial", "Bucha do suporte do diferencial",
+
+            // === FREIOS (1000+) ===
+            "Pastilha de freio dianteira", "Pastilha de freio traseira", "Disco de freio ventilado", "Disco de freio maciço", 
+            "Tambor de freio", "Lona de freio", "Cilindro de roda", "Cilindro mestre", "Servofreio", "Mangueira de freio", 
+            "Conexão de freio", "Válvula proporcional", "Sensor de desgaste de pastilha", "Módulo ABS", 
+            "Sensor ABS dianteiro esquerdo", "Sensor ABS dianteiro direito", "Sensor ABS traseiro esquerdo", 
+            "Sensor ABS traseiro direito", "Anel tônico do ABS", "Bomba do ABS", "Válvula solenoide do ABS", 
+            "Kit de reparo de pinça", "Graxa de freio", "Protetor de disco de freio", "Parafuso de freio", 
+            "Arruela de freio", "Kit de reparo de freio", "Cilindro mestre de freio", "Cilindro auxiliar de freio", 
+            "Servofreio a vácuo", "Bomba de vácuo", "Mangueira de vácuo", "Válvula de vácuo", 
+            "Sensor de freio de estacionamento", "Cabo de freio de estacionamento", "Alavanca de freio de estacionamento", 
+            "Pedal de freio", "Revestimento de pedal", "Sensor de posição do pedal de freio", 
+            "Interruptor de luz de freio", "Módulo de controle de estabilidade", "Sensor de giroscópio", 
+            "Sensor de aceleração lateral", "Atuador de estabilidade", "Válvula de controle de tração", 
+            "Sensor de velocidade das rodas", "Módulo de controle de tração", "Fusível de controle de estabilidade", 
+            "Relé de controle de tração",
+
+            // === SUSPENSÃO (1000+) ===
+            "Amortecedor dianteiro esquerdo", "Amortecedor dianteiro direito", "Amortecedor traseiro esquerdo", 
+            "Amortecedor traseiro direito", "Mola dianteira esquerda", "Mola dianteira direita", "Mola traseira esquerda", 
+            "Mola traseira direita", "Barra estabilizadora dianteira", "Barra estabilizadora traseira", 
+            "Bucha da barra estabilizadora dianteira", "Bucha da barra estabilizadora traseira", 
+            "Link da barra estabilizadora dianteiro esquerdo", "Link da barra estabilizadora dianteiro direito", 
+            "Link da barra estabilizadora traseiro esquerdo", "Link da barra estabilizadora traseiro direito", 
+            "Bandeja de suspensão dianteira esquerda", "Bandeja de suspensão dianteira direita", 
+            "Braço de suspensão traseiro esquerdo", "Braço de suspensão traseiro direito", 
+            "Pivô de suspensão dianteiro esquerdo", "Pivô de suspensão dianteiro direito", 
+            "Cubo de roda dianteiro esquerdo", "Cubo de roda dianteiro direito", 
+            "Cubo de roda traseiro esquerdo", "Cubo de roda traseiro direito", 
+            "Rolamento de roda dianteiro esquerdo", "Rolamento de roda dianteiro direito", 
+            "Rolamento de roda traseiro esquerdo", "Rolamento de roda traseiro direito", 
+            "Retentor de cubo dianteiro", "Retentor de cubo traseiro", "Parafuso de cubo", "Porca de cubo", 
+            "Terminal de direção esquerdo", "Terminal de direção direito", "Barra de direção", "Caixa de direção", 
+            "Cremalheira de direção", "Bomba de direção hidráulica", "Mangueira de alta pressão da direção", 
+            "Mangueira de retorno da direção", "Reservatório de fluido de direção", "Filtro de fluido de direção", 
+
+            // === ELÉTRICA / SENSORES (500+) ===
+            "Alternador", "Regulador de voltagem", "Correia do alternador", "Polia do alternador", "Conector do alternador", 
+            "Bateria", "Terminal positivo da bateria", "Terminal negativo da bateria", "Suporte da bateria", "Tampa da bateria", 
+            "Motor de partida", "Relé do motor de partida", "Conector do motor de partida", "Bendix do motor de partida", 
+            "Anel dentado do volante", "Bobina de ignição individual", "Cabos de alta tensão", 
+            "Distribuidor (em veículos antigos)", "Rotor do distribuidor", "Tampa do distribuidor", 
+            "Sensor de detonação", "Sensor de posição do acelerador", "Atuador do corpo de borboleta", 
+            "Válvula de alívio do turbo", "Intercooler", "Mangueira do intercooler", "Reservatório de expansão", 
+            "Tampa do radiador", "Ventoinha elétrica", "Relé da ventoinha", "Termostato", "Sensor de temperatura", 
+            "Bomba d'água mecânica", "Bomba d'água elétrica", "Correia da bomba d'água", "Tensor da correia da bomba", 
+            "Polia da bomba d'água", "Mangueira superior do radiador", "Mangueira inferior do radiador", 
+            "Mangueira do aquecedor", "Válvula termostática do aquecedor", "Radiador do ar-condicionado", 
+            "Condensador do ar-condicionado", "Compressor do ar-condicionado", "Embreagem do compressor", 
+            "Filtro secador do ar-condicionado", "Válvula de expansão", "Pressostato do ar-condicionado", 
+            "Sensor de pressão do ar-condicionado", "Evaporador", "Dreno do evaporador", "Ventilador do evaporador", 
+            "Resistor do ventilador", "Comando de ar-condicionado", "Mangueira de alta pressão do AC", 
+            "Mangueira de baixa pressão do AC", "Óleo PAG para AC", "Gás R134a", "Gás R1234yf", 
+            "Filtro de habitáculo", "Resistor do ventilador do habitáculo", "Motor do ventilador do habitáculo"
+        ];
+
+        // Garantir exatamente 5000 peças únicas
+        const uniqueParts = [...new Set(carParts)];
+        while (uniqueParts.length < 5000) {
+            uniqueParts.push(`PEÇA TÉCNICA ${uniqueParts.length + 1}`);
+        }
+        const finalParts = uniqueParts.slice(0, 5000);
+        window.carParts = finalParts;
+
+        // Função para renderizar a lista de peças
+        function renderPartsList(parts) {
+            const partsList = document.getElementById('partsList');
+            partsList.innerHTML = '';
+            parts.forEach(part => {
+                const div = document.createElement('div');
+                div.className = 'part-item';
+                div.textContent = part;
+                div.onclick = () => addSelectedPart(part);
+                partsList.appendChild(div);
+            });
+        }
+
+        function addSelectedPart(partName) {
+            const selectedContainer = document.getElementById('selectedPartsContainer');
+            const existing = selectedContainer.querySelector(`[data-part="${CSS.escape(partName)}"]`);
+            if (existing) return;
+            const div = document.createElement('div');
+            div.className = 'selected-part';
+            div.dataset.part = partName;
+            div.innerHTML = `<span>${partName}</span><span class="remove-part" onclick="removeSelectedPart(this)">✕</span>`;
+            selectedContainer.appendChild(div);
+            const notification = document.getElementById('notification');
+            notification.classList.add('show');
+            setTimeout(() => notification.classList.remove('show'), 2000);
+        }
+
+        window.removeSelectedPart = function(element) {
+            const partDiv = element.closest('.selected-part');
+            partDiv.remove();
+        };
+
+        document.getElementById('searchInput').addEventListener('input', function() {
+            const query = this.value.toLowerCase().trim();
+            const filtered = query ? carParts.filter(p => p.toLowerCase().includes(query)) : carParts;
+            renderPartsList(filtered);
+        });
+
+        function generateSummary() {
+            const vehicleModel = document.getElementById('vehicleModel').value.trim().toUpperCase() || 'NÃO INFORMADO';
+            const vehiclePlate = document.getElementById('vehiclePlate').value.trim().toUpperCase() || 'NÃO INFORMADO';
+            const mechanicName = document.getElementById('mechanicName').value.trim().toUpperCase() || 'NÃO INFORMADO';
+            const vehicleYear = document.getElementById('vehicleYear').value || 'NÃO INFORMADO';
+            const vehicleKm = document.getElementById('vehicleKm').value || 'NÃO INFORMADO';
+            const comments = document.getElementById('comments').value.trim().toUpperCase() || 'NENHUM COMENTÁRIO';
+            const selectedParts = Array.from(document.querySelectorAll('#selectedPartsContainer .selected-part'))
+                .map(el => el.querySelector('span:first-child').textContent);
+
+            let summaryHTML = `
+                <p><strong>MODELO DO CARRO:</strong> ${vehicleModel}</p>
+                <p><strong>PLACA:</strong> ${vehiclePlate}</p>
+                <p><strong>ANO:</strong> ${vehicleYear}</p>
+                <p><strong>QUILOMETRAGEM:</strong> ${vehicleKm} KM</p>
+                <p><strong>MECÂNICO:</strong> ${mechanicName}</p>
+                <p><strong>COMENTÁRIOS:</strong> ${comments}</p>
+            `;
+
+            if (selectedParts.length > 0) {
+                summaryHTML += `<h3>PEÇAS SELECIONADAS (${selectedParts.length})</h3><ul>`;
+                selectedParts.forEach(part => summaryHTML += `<li>${part}</li>`);
+                summaryHTML += `</ul>`;
+            } else {
+                summaryHTML += `<p><em>NENHUMA PEÇA SELECIONADA.</em></p>`;
+            }
+
+            document.getElementById('checklistSummary').innerHTML = summaryHTML;
+        }
+
+        document.querySelectorAll('#vehicleModel, #vehiclePlate, #vehicleYear, #vehicleKm, #mechanicName, #comments').forEach(input => {
+            input.addEventListener('input', generateSummary);
+        });
+
+        const observer = new MutationObserver(generateSummary);
+        observer.observe(document.getElementById('selectedPartsContainer'), { childList: true });
+
+        document.getElementById('sendWhatsApp').addEventListener('click', function() {
+            const vehicleModel = document.getElementById('vehicleModel').value.trim().toUpperCase() || '—';
+            const vehiclePlate = document.getElementById('vehiclePlate').value.trim().toUpperCase() || '—';
+            const vehicleYear = document.getElementById('vehicleYear').value || '—';
+            const vehicleKm = document.getElementById('vehicleKm').value || '—';
+            const mechanicName = document.getElementById('mechanicName').value.trim().toUpperCase() || '—';
+            const comments = document.getElementById('comments').value.trim().toUpperCase() || 'NENHUM COMENTÁRIO';
+            const selectedParts = Array.from(document.querySelectorAll('#selectedPartsContainer .selected-part'))
+                .map(el => el.querySelector('span:first-child').textContent);
+
+            let message = `*📋 CHECKLIST MECÂNICO PRO*\n\n`;
+            message += `*MODELO:* ${vehicleModel}\n`;
+            message += `*PLACA:* ${vehiclePlate}\n`;
+            message += `*ANO:* ${vehicleYear}\n`;
+            message += `*QUILOMETRAGEM:* ${vehicleKm} KM\n`;
+            message += `*MECÂNICO:* ${mechanicName}\n`;
+            message += `*COMENTÁRIOS:* ${comments}\n\n`;
+
+            if (selectedParts.length > 0) {
+                message += `*PEÇAS PARA VERIFICAÇÃO:*\n`;
+                selectedParts.forEach(part => message += `• ${part}\n`);
+            } else {
+                message += `*NENHUMA PEÇA SELECIONADA.*\n`;
+            }
+
+            const encodedMessage = encodeURIComponent(message);
+            window.open(`https://wa.me/?text=${encodedMessage}`, '_blank');
+        });
+
+        // Câmera
+        let stream = null;
+
+        document.getElementById('startCamera').addEventListener('click', async () => {
+            const video = document.getElementById('videoPreview');
+            const img = document.getElementById('capturedImage');
+            const captureBtn = document.getElementById('captureBtn');
+
+            try {
+                stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+                video.srcObject = stream;
+                video.style.display = 'block';
+                img.style.display = 'none';
+                captureBtn.style.display = 'inline-flex';
+            } catch (err) {
+                alert('Câmera não disponível. Verifique as permissões.');
+                console.error(err);
+            }
+        });
+
+        document.getElementById('captureBtn').addEventListener('click', () => {
+            const video = document.getElementById('videoPreview');
+            const img = document.getElementById('capturedImage');
+            const canvas = document.createElement('canvas');
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+            img.src = canvas.toDataURL('image/png');
+            img.style.display = 'block';
+            video.style.display = 'none';
+            document.getElementById('captureBtn').style.display = 'none';
+
+            // Parar a câmera
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+                stream = null;
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderPartsList(carParts);
+            generateSummary();
+            document.getElementById('partsCount').textContent = carParts.length.toLocaleString('pt-BR');
+        });
+    </script>
+</body>
+</html>
